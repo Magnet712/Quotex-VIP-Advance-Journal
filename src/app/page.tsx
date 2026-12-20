@@ -113,15 +113,16 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setShowTrialModal(true)}
-                  className="group inline-flex items-center gap-2 pl-1.5 pr-1.5 py-1 rounded-full border border-purple-400/40 bg-purple-950/40 hover:bg-purple-900/50 hover:border-neon-green/60 backdrop-blur-sm text-purple-200 text-xs font-mono font-semibold tracking-wider transition-all cursor-pointer shadow-[0_0_20px_rgba(168,85,247,0.15)]"
+                  className="group inline-flex items-center gap-2 pl-1.5 pr-2 py-1 rounded-full border border-purple-400/70 bg-purple-950/60 hover:bg-purple-900/65 hover:border-neon-green/80 backdrop-blur-md text-purple-100 text-xs font-mono font-semibold tracking-wider transition-all cursor-pointer shadow-[0_0_24px_rgba(168,85,247,0.28)] hover:shadow-[0_0_28px_rgba(0,255,157,0.3)] hover:scale-[1.02] active:scale-[0.99]"
                 >
-                  <span className="inline-flex items-center justify-center p-1 rounded-full bg-white/10 backdrop-blur-sm border border-purple-400/35 shadow-[0_0_10px_rgba(0,255,157,0.25)]">
+                  <span className="inline-flex items-center justify-center p-1 rounded-full bg-white/15 backdrop-blur-sm border border-purple-300/50 shadow-[0_0_12px_rgba(0,255,157,0.35)]">
                     <Gift className="h-3.5 w-3.5 text-neon-green group-hover:scale-110 transition-transform" />
                   </span>
                   <span>Try Premium AI Signals</span>
-                  <span className="px-2 py-0.5 rounded-full bg-neon-green text-slate-950 font-extrabold text-[10px] uppercase tracking-wider">
+                  <span className="px-2 py-0.5 rounded-full bg-neon-green text-slate-950 font-extrabold text-[10px] uppercase tracking-wider shadow-[0_0_12px_rgba(0,255,157,0.45)]">
                     14 Days Free
                   </span>
+                  <ChevronRight className="h-3.5 w-3.5 text-neon-green/90 group-hover:translate-x-0.5 transition-transform" />
                 </button>
               </div>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold font-mono tracking-tight leading-tight">
