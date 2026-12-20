@@ -157,9 +157,9 @@ export default function Navbar({ isAdminPage = false }: NavbarProps) {
                   <span className="inline-flex items-center justify-center p-1 rounded-full bg-white/15 backdrop-blur-sm border border-purple-300/50 shadow-[0_0_12px_rgba(0,255,157,0.35)] shrink-0">
                     <Gift className="h-3.5 w-3.5 text-neon-green" />
                   </span>
-                  <span className="flex flex-col items-start text-left font-mono leading-tight">
-                    <span className="text-[10px] font-medium text-purple-200 whitespace-nowrap">Try AI Signals</span>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-neon-green drop-shadow-[0_0_8px_rgba(0,255,157,0.5)] whitespace-nowrap">14 Days Free</span>
+                  <span className="flex flex-col items-start text-left font-mono gap-0.5">
+                    <span className="text-[10px] leading-none font-medium text-purple-200 whitespace-nowrap">Try AI Signals</span>
+                    <span className="px-1.5 py-0.5 rounded-full bg-neon-green text-slate-950 text-[9px] leading-none font-extrabold uppercase tracking-wider shadow-[0_0_10px_rgba(0,255,157,0.55)] whitespace-nowrap">14 Days Free</span>
                   </span>
                 </button>
               </div>

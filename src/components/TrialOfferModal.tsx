@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { Gift, X, CheckCircle, ArrowRight } from 'lucide-react';
 
@@ -10,11 +11,11 @@ interface TrialOfferModalProps {
 }
 
 export default function TrialOfferModal({ open, onClose }: TrialOfferModalProps) {
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
@@ -92,6 +93,7 @@ export default function TrialOfferModal({ open, onClose }: TrialOfferModalProps)
           </Link>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
