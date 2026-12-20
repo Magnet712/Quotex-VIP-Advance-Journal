@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { logoutUser } from '@/app/actions/auth';
-import { Menu, X, TrendingUp, ShieldAlert, Award, BarChart3, LogOut, LayoutDashboard, Radio } from 'lucide-react';
+import { Menu, X, TrendingUp, ShieldAlert, Award, BarChart3, LogOut, LayoutDashboard, Radio, Gift } from 'lucide-react';
+import TrialOfferModal from '@/components/TrialOfferModal';
 
 interface NavbarProps {
   isAdminPage?: boolean;
@@ -17,6 +18,7 @@ export default function Navbar({ isAdminPage = false }: NavbarProps) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showTrialModal, setShowTrialModal] = useState(false);
   const router = useRouter();
   const supabase = createClient();
 
@@ -78,7 +80,7 @@ export default function Navbar({ isAdminPage = false }: NavbarProps) {
           </div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-6">
+          <div className="hidden md:flex items-center space-x-4 xl:space-x-5">
             <Link href="/#features" className="text-slate-300 hover:text-neon-green transition-colors text-sm font-medium">
               Features
             </Link>
@@ -132,7 +134,7 @@ export default function Navbar({ isAdminPage = false }: NavbarProps) {
                 </button>
               </div>
             ) : (
-              <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-3">
                 <Link
                   href="/login"
                   className="text-slate-300 hover:text-neon-green text-sm font-medium transition-colors"
@@ -143,10 +145,23 @@ export default function Navbar({ isAdminPage = false }: NavbarProps) {
                   href="https://broker-qx.pro/sign-up/?lid=1712337"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded bg-neon-green text-slate-950 font-bold hover:bg-neon-green-hover text-xs transition-all tracking-wider glow-button"
+                  className="px-4 py-2 rounded bg-neon-green text-slate-950 font-bold hover:bg-neon-green-hover text-xs transition-all tracking-wider glow-button whitespace-nowrap"
                 >
                   NEW ACCOUNT OPEN
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => setShowTrialModal(true)}
+                  className="hidden xl:inline-flex items-center gap-2 px-2.5 py-1 rounded-full border border-purple-400/70 bg-purple-950/60 hover:bg-purple-900/65 hover:border-neon-green/80 backdrop-blur-md transition-all cursor-pointer shadow-[0_0_20px_rgba(168,85,247,0.28)] hover:shadow-[0_0_24px_rgba(0,255,157,0.3)] hover:scale-[1.03] active:scale-[0.98]"
+                >
+                  <span className="inline-flex items-center justify-center p-1 rounded-full bg-white/15 backdrop-blur-sm border border-purple-300/50 shadow-[0_0_12px_rgba(0,255,157,0.35)] shrink-0">
+                    <Gift className="h-3.5 w-3.5 text-neon-green" />
+                  </span>
+                  <span className="flex flex-col items-start text-left font-mono leading-tight">
+                    <span className="text-[10px] font-medium text-purple-200 whitespace-nowrap">Try AI Signals</span>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-neon-green drop-shadow-[0_0_8px_rgba(0,255,157,0.5)] whitespace-nowrap">14 Days Free</span>
+                  </span>
+                </button>
               </div>
             )}
           </div>
@@ -295,6 +310,7 @@ export default function Navbar({ isAdminPage = false }: NavbarProps) {
           </div>
         </div>
       )}
+      <TrialOfferModal open={showTrialModal} onClose={() => setShowTrialModal(false)} />
     </nav>
   );
 }
