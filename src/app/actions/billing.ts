@@ -716,7 +716,9 @@ export async function activateSubscriptionInternal(userId: string, planId: strin
   try {
     // 1. Calculate expiry dates
     let expiry: Date | null = new Date();
-    if (planId === 'premium_monthly') {
+    if (planId === 'trial_14days') {
+      expiry.setDate(expiry.getDate() + 14);
+    } else if (planId === 'premium_monthly') {
       expiry.setDate(expiry.getDate() + 30);
     } else if (planId === 'premium_6months') {
       expiry.setDate(expiry.getDate() + 180);

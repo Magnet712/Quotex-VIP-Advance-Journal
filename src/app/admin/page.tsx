@@ -61,7 +61,7 @@ export default function AdminDashboardPage() {
   const [rejectingUser, setRejectingUser] = useState<{ id: string; trader_id: string; username: string } | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [grantingUser, setGrantingUser] = useState<{ id: string; trader_id: string; username: string } | null>(null);
-  const [grantPlanId, setGrantPlanId] = useState<'premium_monthly' | 'premium_6months'>('premium_monthly');
+  const [grantPlanId, setGrantPlanId] = useState<'trial_14days' | 'premium_monthly' | 'premium_6months'>('trial_14days');
 
   const REJECT_REASONS = [
     'Invalid Trader ID — not registered through partner link',
@@ -310,7 +310,12 @@ export default function AdminDashboardPage() {
     try {
       const res = await grantSubscriptionByAdmin(grantingUser.id, grantPlanId);
       if (res.success) {
-        const label = grantPlanId === 'premium_monthly' ? '1-Month' : '6-Month';
+        const label =
+          grantPlanId === 'trial_14days'
+            ? '14-Day Trial'
+            : grantPlanId === 'premium_monthly'
+              ? '1-Month'
+              : '6-Month';
         setMessage({
           type: 'success',
           text: `${label} Premium granted to ${grantingUser.trader_id} (valid until ${res.expiryLabel}). Dashboard & Telegram notifications sent.`,
@@ -876,11 +881,11 @@ export default function AdminDashboardPage() {
                           <button
                             onClick={() => {
                               setGrantingUser(user);
-                              setGrantPlanId('premium_monthly');
+                              setGrantPlanId('trial_14days');
                             }}
                             disabled={actionLoading === user.id}
                             className="p-1.5 rounded bg-purple-950/40 border border-purple-500/30 text-purple-300 hover:bg-purple-950/80 transition-colors inline-flex items-center"
-                            title="Grant Timed Subscription (1M / 6M)"
+                            title="Grant Timed Subscription (14D / 1M / 6M)"
                           >
                             <Clock className="h-3.5 w-3.5" />
                           </button>
@@ -1858,10 +1863,11 @@ export default function AdminDashboardPage() {
                 Auto-expires after the selected duration. User must pay again to renew. Instant dashboard alert &amp; Telegram channel notification will fire.
               </p>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-2.5">
               {[
-                { id: 'premium_monthly' as const, label: '1 Month', sub: '30 Days Access' },
-                { id: 'premium_6months' as const, label: '6 Months', sub: '180 Days Access' },
+                { id: 'trial_14days' as const, label: '14 Days', sub: 'Free Trial' },
+                { id: 'premium_monthly' as const, label: '1 Month', sub: '30 Days' },
+                { id: 'premium_6months' as const, label: '6 Months', sub: '180 Days' },
               ].map((opt) => (
                 <button
                   key={opt.id}

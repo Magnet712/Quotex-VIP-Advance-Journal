@@ -5,6 +5,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 const PLAN_LABELS: Record<string, string> = {
+  trial_14days:     '14-Day Trial',
   premium_monthly:  'Premium Monthly',
   premium_6months:  'Premium 6 Months',
   premium_yearly:   'Premium Yearly',
