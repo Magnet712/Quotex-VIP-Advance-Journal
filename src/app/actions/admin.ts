@@ -3,6 +3,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { activateSubscriptionInternal } from '@/app/actions/billing';
 
 /**
  * Helper to ensure the current authenticated user has admin privileges.
@@ -311,5 +312,64 @@ export async function updateUserReferrer(userId: string, referrerTraderId: strin
     return { success: true };
   } catch (err: any) {
     return { success: false, error: err.message };
+  }
+}
+
+/**
+ * Grants a timed Premium subscription (1 month or 6 months) to any user.
+ * Reuses activateSubscriptionInternal so expiry, audit logs, and Telegram
+ * channel notification work identically to paid activations.
+ */
+export async function grantSubscriptionByAdmin(
+  userId: string,
+  planId: 'premium_monthly' | 'premium_6months'
+) {
+  const isAdmin = await verifyAdmin();
+  if (!isAdmin) {
+    return { success: false, error: 'Unauthorized. Admin access required.' };
+  }
+
+  if (planId !== 'premium_monthly' && planId !== 'premium_6months') {
+    return { success: false, error: 'Invalid subscription plan selected.' };
+  }
+
+  if (!userId) {
+    return { success: false, error: 'User ID is required.' };
+  }
+
+  try {
+    const actRes = await activateSubscriptionInternal(userId, planId);
+    if (!actRes.success) {
+      return { success: false, error: actRes.error || 'Failed to activate subscription.' };
+    }
+
+    const days = planId === 'premium_monthly' ? 30 : 180;
+    const expiryDate = new Date();
+    expiryDate.setDate(expiryDate.getDate() + days);
+    const expiryLabel = expiryDate.toLocaleDateString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+
+    const message =
+      planId === 'premium_monthly'
+        ? `Surprise! Admin just activated your 1-Month Premium plan (30 days). Every AI signal, Magnet Intelligence, and VIP tool is now live — open your dashboard and see what you unlocked! Valid until ${expiryLabel}.`
+        : `Big news! Admin just activated your 6-Month Premium plan (180 days). Full AI signals, Magnet Intelligence, and VIP tools are ready right now — dive in and explore! Valid until ${expiryLabel}.`;
+
+    const adminClient = createAdminClient();
+    await adminClient.from('notification_logs').insert({
+      user_id: userId,
+      title: '🔥 Your Premium Access Is Unlocked!',
+      message,
+    });
+
+    revalidatePath('/admin');
+    revalidatePath('/dashboard/subscription');
+    return { success: true, expiryLabel };
+  } catch (err: unknown) {
+    console.error('[grantSubscriptionByAdmin Error]:', err);
+    return { success: false, error: 'Failed to grant subscription.' };
   }
 }

@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client';
 import { 
   getAllUsers, updateUserStatus, toggleVipAccess, 
   resetUserPassword, getAdminStats, togglePremiumAccess,
-  getAdminReferralsLedger, updateUserReferrer
+  getAdminReferralsLedger, updateUserReferrer, grantSubscriptionByAdmin
 } from '@/app/actions/admin';
 import { 
   getAdminOptimizationSettings, 
@@ -60,6 +60,8 @@ export default function AdminDashboardPage() {
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [rejectingUser, setRejectingUser] = useState<{ id: string; trader_id: string; username: string } | null>(null);
   const [rejectReason, setRejectReason] = useState('');
+  const [grantingUser, setGrantingUser] = useState<{ id: string; trader_id: string; username: string } | null>(null);
+  const [grantPlanId, setGrantPlanId] = useState<'premium_monthly' | 'premium_6months'>('premium_monthly');
 
   const REJECT_REASONS = [
     'Invalid Trader ID — not registered through partner link',
@@ -296,6 +298,30 @@ export default function AdminDashboardPage() {
       }
     } catch (err: any) {
       setMessage({ type: 'error', text: err.message || 'Error occurred.' });
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleGrantSubscription = async () => {
+    if (!grantingUser) return;
+    setActionLoading(grantingUser.id);
+    setMessage(null);
+    try {
+      const res = await grantSubscriptionByAdmin(grantingUser.id, grantPlanId);
+      if (res.success) {
+        const label = grantPlanId === 'premium_monthly' ? '1-Month' : '6-Month';
+        setMessage({
+          type: 'success',
+          text: `${label} Premium granted to ${grantingUser.trader_id} (valid until ${res.expiryLabel}). Dashboard & Telegram notifications sent.`,
+        });
+        setGrantingUser(null);
+        await loadData();
+      } else {
+        setMessage({ type: 'error', text: res.error || 'Failed to grant subscription.' });
+      }
+    } catch (err: unknown) {
+      setMessage({ type: 'error', text: err instanceof Error ? err.message : 'Error occurred.' });
     } finally {
       setActionLoading(null);
     }
@@ -847,6 +873,17 @@ export default function AdminDashboardPage() {
                               <span>Reset Request</span>
                             </button>
                           )}
+                          <button
+                            onClick={() => {
+                              setGrantingUser(user);
+                              setGrantPlanId('premium_monthly');
+                            }}
+                            disabled={actionLoading === user.id}
+                            className="p-1.5 rounded bg-purple-950/40 border border-purple-500/30 text-purple-300 hover:bg-purple-950/80 transition-colors inline-flex items-center"
+                            title="Grant Timed Subscription (1M / 6M)"
+                          >
+                            <Clock className="h-3.5 w-3.5" />
+                          </button>
                           <button
                             onClick={() => setResettingUser(user)}
                             className="p-1.5 rounded bg-slate-900 border border-glass-border text-slate-400 hover:text-slate-200 inline-flex items-center"
@@ -1804,6 +1841,61 @@ export default function AdminDashboardPage() {
       </main>
 
       <Footer />
+
+      {/* Grant Timed Subscription Modal */}
+      {grantingUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+          <div className="w-full max-w-md glass-panel p-6 rounded-xl border border-purple-500/30 space-y-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-purple-300">
+                <Clock className="h-4 w-4" />
+                <h3 className="text-sm font-mono font-bold uppercase tracking-wider">GRANT TIMED SUBSCRIPTION</h3>
+              </div>
+              <p className="text-[10px] text-slate-400 font-mono">
+                TRADER ID: {grantingUser.trader_id} &bull; USERNAME: {grantingUser.username}
+              </p>
+              <p className="text-[10px] text-slate-500">
+                Auto-expires after the selected duration. User must pay again to renew. Instant dashboard alert &amp; Telegram channel notification will fire.
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { id: 'premium_monthly' as const, label: '1 Month', sub: '30 Days Access' },
+                { id: 'premium_6months' as const, label: '6 Months', sub: '180 Days Access' },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setGrantPlanId(opt.id)}
+                  className={`p-3 rounded-lg border text-left transition-all ${
+                    grantPlanId === opt.id
+                      ? 'bg-purple-950/60 border-purple-400/70 text-purple-200'
+                      : 'bg-slate-900 border-glass-border text-slate-400 hover:border-purple-500/40'
+                  }`}
+                >
+                  <div className="text-xs font-bold font-mono">{opt.label}</div>
+                  <div className="text-[10px] text-slate-500 mt-0.5">{opt.sub}</div>
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={handleGrantSubscription}
+                disabled={actionLoading === grantingUser.id}
+                className="flex-1 py-2 rounded bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-bold text-xs uppercase"
+              >
+                {actionLoading === grantingUser.id ? 'GRANTING...' : 'CONFIRM GRANT'}
+              </button>
+              <button
+                onClick={() => setGrantingUser(null)}
+                className="px-4 py-2 rounded bg-slate-900 border border-glass-border hover:bg-slate-800 text-slate-400 text-xs font-bold"
+              >
+                CANCEL
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Reject Account Modal */}
       {rejectingUser && (
